@@ -1209,6 +1209,14 @@
           url: 'https://distrokid.com/hyperfollow/storytakeflow/kuzolunga', linkLabel: 'Listen to Kuzolunga'
         },
         {
+          id: 'kariba-piano', featured: false, status: 'New album · Out now', title: 'Kariba Piano', artist: 'Storytakeflow',
+          kind: 'Album', tracks: 13, genre: 'Instrumental piano / Amapiano', label: 'Storytakeflow', releaseDate: 'November 22, 2026',
+          description: 'Thirteen instrumental piano and amapiano groove tracks inspired by Lake Kariba — out now on Spotify and Apple Music.',
+          artwork: '', alt: '',
+          url: 'https://open.spotify.com/album/42VURSHBk6qmrl49KYvWLA', linkLabel: 'Listen on Spotify ↗',
+          appleUrl: 'https://music.apple.com/us/album/kariba-piano/6838397343', appleLabel: 'Listen on Apple Music ↗'
+        },
+        {
           id: 'your-excellence', featured: false, status: 'Upcoming album · 8 tracks', title: 'Your Excellence', artist: 'Martin Dhanda',
           kind: 'Album', tracks: 8, genre: 'Gospel reggae', label: 'Storytakeflow', releaseDate: '',
           description: 'Martin Dhanda’s gospel reggae album.',
@@ -1509,8 +1517,11 @@
             var watchLink = release.youtubeUrl
               ? '<a class="catalog-link" href="' + release.youtubeUrl + '" target="_blank" rel="noopener">' + (release.youtubeLabel || 'Watch on YouTube ↗') + '</a>'
               : '';
+            var appleLink = release.appleUrl
+              ? '<a class="catalog-link" href="' + release.appleUrl + '" target="_blank" rel="noopener">' + (release.appleLabel || 'Listen on Apple Music ↗') + '</a>'
+              : '';
             var action = release.url
-              ? '<div class="series-links"><a class="catalog-link" href="' + release.url + '" target="_blank" rel="noopener">' + release.linkLabel + '</a>' + watchLink + (hasLyrics ? '<a class="catalog-link" href="' + getRouteContext().root + 'lyrics/' + release.id + '">Read lyrics</a>' : '') + '</div>' +
+              ? '<div class="series-links"><a class="catalog-link" href="' + release.url + '" target="_blank" rel="noopener">' + release.linkLabel + '</a>' + watchLink + appleLink + (hasLyrics ? '<a class="catalog-link" href="' + getRouteContext().root + 'lyrics/' + release.id + '">Read lyrics</a>' : '') + '</div>' +
                 '<a class="catalog-dedication" href="' + dedicationHref(release.title, release.artist, release.url, release.youtubeUrl) + '" target="_blank" rel="noopener" aria-label="Send ' + release.title + ' to someone on WhatsApp">' + SEND_ICON + '<span>Send this song to someone</span></a>'
               : (hasLyrics ? '<div class="series-links"><a class="catalog-link" href="' + getRouteContext().root + 'lyrics/' + release.id + '">Read lyrics</a></div>' : '') + '<div class="catalog-note">' + (release.note ? release.note : (release.releaseDate ? 'Releasing ' + release.releaseDate : release.status)) + '</div>';
             var art = release.artwork
