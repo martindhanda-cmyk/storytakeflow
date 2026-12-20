@@ -8,6 +8,22 @@
   "lang": "en",
   "dir": "ltr",
   "categories": ["entertainment"],
+  "shortcuts": [
+    {
+      "name": "Lyrics",
+      "short_name": "Lyrics",
+      "description": "Read Storytakeflow song lyrics",
+      "url": "/lyrics/",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Custom Songs",
+      "short_name": "Custom Songs",
+      "description": "Order a custom song",
+      "url": "/custom-songs/",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
   "display": "standalone",
   "orientation": "portrait",
   "theme_color": "#080907",
