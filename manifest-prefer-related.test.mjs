@@ -1,0 +1,15 @@
+import { readFileSync } from 'node:fs';
+let fail = 0;
+const check = (cond, msg) => { if (!cond) { fail++; console.log('FAIL', msg); } };
+const manifest = JSON.parse(readFileSync('assets/manifest.webmanifest', 'utf8'));
+check(manifest.prefer_related_applications === false, 'manifest must declare prefer_related_applications false so install surfaces offer the web app itself');
+check(!('related_applications' in manifest), 'manifest must not declare related_applications (there is no native Storytakeflow app to prefer)');
+check(JSON.stringify(manifest.categories) === JSON.stringify(['entertainment']), 'manifest categories must stay ["entertainment"]');
+check(manifest.dir === 'ltr', 'manifest dir must stay "ltr"');
+check(manifest.lang === 'en', 'manifest lang must stay "en"');
+check(manifest.id === '/', 'manifest id must stay "/"');
+check(manifest.scope === '/', 'manifest scope must stay "/"');
+check(manifest.start_url === '/', 'manifest start_url must stay "/"');
+check(Array.isArray(manifest.shortcuts) && manifest.shortcuts.length === 2, 'manifest shortcuts must stay the 2 declared routes');
+console.log(fail === 0 ? 'ALL PASS' : fail + ' FAILURES');
+process.exit(fail ? 1 : 0);

@@ -8,6 +8,7 @@
   "lang": "en",
   "dir": "ltr",
   "categories": ["entertainment"],
+  "prefer_related_applications": false,
   "shortcuts": [
     {
       "name": "Lyrics",
