@@ -1,0 +1,13 @@
+import { readFileSync } from 'node:fs';
+let fail = 0;
+const check = (cond, msg) => { if (!cond) { fail++; console.log('FAIL', msg); } };
+const manifest = JSON.parse(readFileSync('assets/manifest.webmanifest', 'utf8'));
+check(Array.isArray(manifest.categories), 'manifest must declare categories as an array');
+check(JSON.stringify(manifest.categories) === JSON.stringify(['entertainment']), 'manifest categories must be ["entertainment"]');
+check(manifest.dir === 'ltr', 'manifest dir must stay "ltr"');
+check(manifest.lang === 'en', 'manifest lang must stay "en"');
+check(manifest.id === '/', 'manifest id must stay "/"');
+check(manifest.scope === '/', 'manifest scope must stay "/"');
+check(manifest.start_url === '/', 'manifest start_url must stay "/"');
+console.log(fail === 0 ? 'ALL PASS' : fail + ' FAILURES');
+process.exit(fail ? 1 : 0);
