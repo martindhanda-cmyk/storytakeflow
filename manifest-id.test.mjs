@@ -1,0 +1,12 @@
+import { readFileSync } from 'node:fs';
+let fail = 0;
+const check = (cond, msg) => { if (!cond) { fail++; console.log('FAIL', msg); } };
+const manifest = JSON.parse(readFileSync('assets/manifest.webmanifest', 'utf8'));
+check(manifest.id === '/', 'manifest must pin a stable app identity with id "/"');
+check(manifest.scope === '/', 'manifest scope must stay "/"');
+check(manifest.start_url === '/', 'manifest start_url must stay "/"');
+check(manifest.id === manifest.start_url && manifest.id === manifest.scope, 'manifest id, start_url and scope must agree so installs survive a start_url change');
+const html = readFileSync('index.html', 'utf8');
+check(html.includes('rel="manifest" href="/assets/manifest.webmanifest"'), 'index.html must still link the manifest');
+console.log(fail === 0 ? 'ALL PASS' : fail + ' FAILURES');
+process.exit(fail ? 1 : 0);

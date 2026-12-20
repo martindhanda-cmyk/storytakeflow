@@ -2,6 +2,7 @@
   "name": "Storytakeflow — Urban Afro Positive Stories",
   "short_name": "Storytakeflow",
   "description": "Storytakeflow creates cinematic Urban Afro positive stories about faith, love and real life. A Zoelife Productions production.",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
