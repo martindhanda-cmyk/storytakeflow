@@ -1,0 +1,12 @@
+import { readFileSync } from 'node:fs';
+let fail = 0;
+const check = (cond, msg) => { if (!cond) { fail++; console.log('FAIL', msg); } };
+const manifest = JSON.parse(readFileSync('assets/manifest.webmanifest', 'utf8'));
+check(manifest.lang === 'en', 'manifest must declare its language with lang "en"');
+check(manifest.id === '/', 'manifest id must stay "/"');
+check(manifest.scope === '/', 'manifest scope must stay "/"');
+check(manifest.start_url === '/', 'manifest start_url must stay "/"');
+const html = readFileSync('index.html', 'utf8');
+check(html.includes('<html lang="en">'), 'index.html must serve lang="en" so the manifest lang agrees with the document language');
+console.log(fail === 0 ? 'ALL PASS' : fail + ' FAILURES');
+process.exit(fail ? 1 : 0);
