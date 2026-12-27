@@ -1,0 +1,15 @@
+import { readFileSync } from 'node:fs';
+let fail = 0;
+const check = (cond, msg) => { if (!cond) { fail++; console.log('FAIL', msg); } };
+const html = readFileSync('games/perigee/index.html', 'utf8');
+const js = readFileSync('games/perigee/game.js', 'utf8');
+check(html.includes('id="paywallSoon"'), 'paywall has a not-on-sale-yet note element');
+check(html.includes('not on sale yet'), 'paywall soon note honestly says unlocks are not on sale yet');
+check(html.includes('id="paywallNote"'), 'paywall payment note carries an id so it can be hidden while no link is live');
+check(js.includes('PERIGEE_LINK_LIVE'), 'game.js derives PERIGEE_LINK_LIVE from the stripe link constant');
+check(js.includes("/^https:\\/\\//.test(PERIGEE_STRIPE_LINK)"), 'PERIGEE_LINK_LIVE is true only for a real https payment link, not the placeholder');
+check(js.includes("b.hidden=!PERIGEE_LINK_LIVE"), 'showPaywall hides the dead unlock button while the link is a placeholder');
+check(js.includes("soon.hidden=PERIGEE_LINK_LIVE"), 'showPaywall shows the soon note only while the link is a placeholder');
+check(js.includes("note.hidden=!PERIGEE_LINK_LIVE"), 'showPaywall hides the pay-once promise while no payment link is live');
+console.log(fail === 0 ? 'ALL PASS' : fail + ' FAILURES');
+process.exit(fail ? 1 : 0);
