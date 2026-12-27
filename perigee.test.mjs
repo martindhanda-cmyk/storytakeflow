@@ -1,0 +1,16 @@
+import { readFileSync, existsSync } from 'node:fs';
+let fail = 0;
+const check = (cond, msg) => { if (!cond) { fail++; console.log('FAIL', msg); } };
+check(existsSync('games/perigee/index.html'), 'games/perigee/index.html exists');
+check(existsSync('games/perigee/game.js'), 'games/perigee/game.js exists');
+const html = readFileSync('games/perigee/index.html', 'utf8');
+const js = readFileSync('games/perigee/game.js', 'utf8');
+check(html.includes('<script src="game.js"></script>'), 'perigee page loads game.js');
+check(html.includes('id="paywall"'), 'perigee page has the paywall panel');
+check(html.includes('id="bUnlock"'), 'paywall panel has the unlock button');
+check(js.includes('PERIGEE_UNLOCK_TOKEN'), 'game.js defines PERIGEE_UNLOCK_TOKEN');
+check(js.includes('PERIGEE_STRIPE_LINK'), 'game.js defines PERIGEE_STRIPE_LINK');
+check(js.includes("localStorage.getItem('perigee-unlocked')"), 'game.js gates on the perigee-unlocked flag');
+check(js.includes("'paywall'"), 'paywall is a registered screen in game.js');
+console.log(fail === 0 ? 'ALL PASS' : fail + ' FAILURES');
+process.exit(fail ? 1 : 0);

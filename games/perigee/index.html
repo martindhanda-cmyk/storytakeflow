@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Perigee</title>
+<meta name="claude:search" content="Perigee is an original browser game in which you play the Moon. Drag the moon to pull the ocean, lift a small paper boat over reefs, lower it under stone bridges and fling it into the air for stars. It has ten story nights and an endless open ocean mode, painted as a glowing night sea with aurora, storms and dawn. A physics puzzle adventure for touch, mouse or keyboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6f1e4;--dim:#c3cddd;--night:#0a1230;--coral:#ff7a5c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--night);color:var(--ink);font:500 16px/1.5 Figtree,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;touch-action:none;cursor:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font:600 17px/1 Figtree,system-ui,sans-serif;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;animation:in .6s ease both}
+@keyframes in{from{opacity:0}}
+.main{min-height:56px;padding:0 34px;border-radius:28px;background:var(--ink);color:#111a38;font-size:18px;box-shadow:0 8px 30px #0006,inset 0 -3px 0 #0002;transition:transform .15s}
+.main:active,.soft:active{transform:scale(.96)}
+.soft{min-height:48px;padding:0 22px;border-radius:24px;background:#0d1838b8;color:var(--ink);transition:transform .15s}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="gl"></canvas><canvas id="cv"></canvas></div>
+
+<style>
+#title{pointer-events:none;justify-content:space-between;padding-top:max(9vh,40px);padding-bottom:max(6vh,28px)}
+#title button{pointer-events:auto}
+#title h1{font-size:clamp(64px,19vw,132px);letter-spacing:-.02em;text-shadow:0 4px 40px #0008}
+#title p{font-size:19px;font-weight:600;text-shadow:0 1px 12px #000a}
+#title .stack{display:flex;flex-direction:column;gap:14px;align-items:center}
+</style>
+<section class="screen" id="title">
+  <div><h1>Perigee</h1></div>
+  <div class="stack">
+    <p>You are the Moon. Someone needs the tide.</p>
+    <button class="main" id="play">Begin the first night</button>
+    <div class="row"><button class="soft" id="bNights">Nights</button><button class="soft" id="bOcean">Open ocean</button></div>
+  </div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#bar{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 0 18px;max-width:900px;margin:auto}
+#hearts,#stars{display:flex;gap:6px;align-items:center}
+#hearts svg{width:26px;height:22px;transition:opacity .4s,transform .4s}#hearts svg.off{opacity:.22;transform:translateY(5px) rotate(18deg)}
+#stars svg{width:24px;height:24px;fill:#fff3;transition:.4s}#stars svg.on{fill:#ffe39a;transform:scale(1.15)}
+#dist{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.ico{width:46px;height:46px;border-radius:50%;background:#0d183899;display:grid;place-items:center}
+.ico svg{width:20px;height:20px;fill:currentColor}
+#track{height:4px;border-radius:2px;background:#ffffff2b;margin:10px 18px 0;overflow:hidden;max-width:864px}
+@media(min-width:900px){#track{margin-inline:auto}}
+#track i{display:block;height:100%;width:100%;background:var(--ink);border-radius:2px;transform-origin:0 0;transform:scaleX(0)}
+#hint{position:absolute;left:24px;right:24px;bottom:23%;text-align:center;font-size:19px;font-weight:600;line-height:1.35;text-shadow:0 1px 3px #000c,0 2px 18px #000c;opacity:0;transition:opacity .5s;max-width:440px;margin:auto;text-wrap:balance}
+#hint.on{opacity:1}
+#super{position:absolute;right:18px;bottom:max(26px,4vh);width:76px;height:76px;border-radius:50%;background:#0d1838a8;opacity:.75;transition:opacity .3s,transform .3s}
+#super svg{width:76px;height:76px;display:block}
+#super.full{opacity:1;animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.1)}}
+</style>
+<div id="hud" hidden>
+  <div id="bar">
+    <div id="hearts" role="img" aria-label="Boats left"></div>
+    <div id="stars" role="img" aria-label="Stars found"></div><div id="dist" hidden>0 m</div>
+    <button class="ico" id="bPause" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5"/><rect x="12" y="3" width="4" height="14" rx="1.5"/></svg></button>
+  </div>
+  <div id="track"><i></i></div>
+  <div id="hint" role="status"></div>
+  <button id="super" aria-label="Supermoon"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="33" fill="none" stroke="#fff2" stroke-width="5"/><circle id="ring" cx="38" cy="38" r="33" fill="none" stroke="#ffe39a" stroke-width="5" stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="207.3" transform="rotate(-90 38 38)"/><circle cx="38" cy="38" r="19" fill="#f6ecd2"/><circle cx="32" cy="33" r="4.5" fill="#d9caa6"/><circle cx="44" cy="41" r="6" fill="#d9caa6"/><circle cx="34" cy="47" r="2.6" fill="#d9caa6"/></svg></button>
+</div>
+
+<style>
+.veil{background:#070d24d9;justify-content:center;gap:22px;overflow-y:auto}
+.veil h2{font-size:clamp(34px,9vw,52px)}
+.veil p{max-width:27em;font-size:18px;color:var(--dim)}
+#story{background:#070d24b0}
+#story p{font:400 clamp(24px,6.4vw,34px)/1.3 Gloock,Georgia,serif;color:var(--ink);max-width:17em}
+#story small{font-size:15px;color:var(--dim)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:12px;width:min(760px,100%)}
+#grid button{position:relative;height:104px;border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;font-size:16px;line-height:1.2;overflow:hidden}
+#grid button:disabled{opacity:.38;cursor:default}
+.pips{display:flex;gap:3px}.pips svg{width:17px;height:17px;fill:#fff4}.pips svg.on{fill:#ffe39a}
+#nights{justify-content:flex-start;padding-top:36px}
+#rstars{display:flex;gap:14px}#rstars svg{width:58px;height:58px;fill:#ffffff26}#rstars svg.on{fill:#ffe39a;animation:pop .5s cubic-bezier(.2,1.9,.4,1) both}
+#grid button .lock{font-size:13px;font-weight:600;color:#ffe39a;letter-spacing:.02em}
+#grid button.locked{box-shadow:inset 0 0 0 2px #ffe39a55}
+#paywall .price{font-size:27px;font-weight:700;color:var(--ink)}
+#paywall ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:18px;color:var(--dim)}
+#paywall a.main{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#paywall small{max-width:26em;font-size:14px;color:var(--dim);line-height:1.45}
+#rstars svg:nth-child(2){transform:translateY(-10px)}
+@keyframes pop{from{scale:0;rotate:-60deg}}
+</style>
+<section class="screen veil" id="nights" hidden><h2>Ten nights</h2><div id="grid"></div><button class="soft" data-go="title">Back</button></section>
+<section class="screen veil" id="story" hidden><p id="sText"></p><small id="sTap">Tap to go on</small></section>
+<section class="screen veil" id="pause" hidden><h2>The sea holds still</h2><button class="main" id="bResume">Keep pulling</button><div class="row"><button class="soft" id="bRestart">Start over</button><button class="soft" id="bSound">Sound: on</button><button class="soft" data-go="title">Leave</button></div></section>
+<section class="screen veil" id="result" hidden><h2 id="rHead"></h2><div id="rstars"></div><p id="rText"></p><button class="main" id="bNext">Next night</button><div class="row"><button class="soft" id="bAgain">Play again</button><button class="soft" data-go="title">Home</button></div></section>
+<section class="screen veil" id="paywall" hidden>
+  <h2>The tide goes further</h2>
+  <p>The first three nights are free. One small unlock opens the whole voyage:</p>
+  <ul>
+    <li>All ten story nights</li>
+    <li>The endless Open Ocean</li>
+    <li>Every star, storm and dawn</li>
+  </ul>
+  <p class="price">$4.99 — one-time</p>
+  <a class="main" id="bUnlock" href="#" target="_blank" rel="noopener">Unlock the full game</a>
+  <button class="soft" id="bPaywallBack">Not yet</button>
+  <small>Pay once, no account, no subscription. Your unlock is saved on this device and browser.</small>
+</section>
+<script src="game.js"></script>
+</body>
+</html>
