@@ -70,8 +70,9 @@ const PERIGEE_FREE_NIGHTS=3; /* nights with index below this stay free */
 const perigeeUnlocked=()=>{try{return localStorage.getItem('perigee-unlocked')==='1'}catch(e){return false}};
 /* Returning from Stripe carrying the token: save the unlock, strip the param. */
 (function(){try{const q=new URLSearchParams(location.search);if(q.get('unlock')===PERIGEE_UNLOCK_TOKEN){localStorage.setItem('perigee-unlocked','1');q.delete('unlock');const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}}catch(e){}})();
+const PERIGEE_LINK_LIVE=/^https:\/\//.test(PERIGEE_STRIPE_LINK); /* the shipped placeholder ('#') is not a payment link */
 let paywallFrom='title';
-function showPaywall(from){paywallFrom=from||'title';const b=$('bUnlock');if(b)b.href=PERIGEE_STRIPE_LINK;show('paywall')}
+function showPaywall(from){paywallFrom=from||'title';const b=$('bUnlock');if(b){b.hidden=!PERIGEE_LINK_LIVE;if(PERIGEE_LINK_LIVE)b.href=PERIGEE_STRIPE_LINK}const soon=$('paywallSoon');if(soon)soon.hidden=PERIGEE_LINK_LIVE;const note=$('paywallNote');if(note)note.hidden=!PERIGEE_LINK_LIVE;show('paywall')}
 const pwBack=$('bPaywallBack');if(pwBack)pwBack.onclick=()=>show(paywallFrom);
 
 /* ---------- Sound: everything is synthesised ---------- */
